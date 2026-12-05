@@ -112,57 +112,13 @@ sudo systemctl disable apache2
 
 ```
 
-
-
-### 2. Criar o Cluster Kind (1 Control-Plane + 2 Workers)
-
-
-
-Crie o arquivo de configuração `kind-config.yaml`:
-
-
-
-```yaml
-
-kind: Cluster
-
-apiVersion: kind.x-k8s.io/v1alpha4
-
-nodes:
-
-  - role: control-plane
-
-    extraPortMappings:
-
-      - containerPort: 80
-
-        hostPort: 80
-
-        protocol: TCP
-
-      - containerPort: 443
-
-        hostPort: 443
-
-        protocol: TCP
-
-  - role: worker
-
-  - role: worker
-
-```
-
-
-
 Suba o cluster e garanta que os nós estejam habilitados para agendamento de Pods:
 
 
 
 ```bash
 
-kind create cluster --name meu-projeto --config kind-config.yaml
-
-kubectl uncordon meu-projeto-control-plane meu-projeto-worker meu-projeto-worker2
+kind create cluster --name autoridade --config kind-config.yaml
 
 kubectl get nodes
 
@@ -170,47 +126,22 @@ kubectl get nodes
 
 
 
-### 3. Instalar e Fixar o NGINX Ingress Controller no Control-Plane
+### 2. Instalar e Fixar o NGINX Ingress Controller no Control-Plane
 
 
 
-Instale o controlador adaptado para `kind` e fixe-o no nó `control-plane` (único nó com a porta `80` mapeada no Docker):
+Instale o controlador adaptado para `kind`:
 
 
 
 ```bash
-
-kubectl label node meu-projeto-control-plane ingress-ready=true --overwrite
-
-
-
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-
-
-
-kubectl wait --namespace ingress-nginx \
-
-  --for=condition=ready pod \
-
-  --selector=app.kubernetes.io/component=controller \
-
-  --timeout=90s
-
-
-
-kubectl patch deployment ingress-nginx-controller -n ingress-nginx \
-
-  -p '{"spec":{"template":{"spec":{"nodeSelector":{"kubernetes.io/hostname":"meu-projeto-control-plane"}}}}}'
-
-
-
-kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --timeout=90s
 
 ```
 
 
 
-### 4. Aplicar os Manifestos da Aplicação
+### 3. Aplicar os Manifestos da Aplicação
 
 
 
@@ -220,43 +151,27 @@ Na raiz do repositório `projeto-k8s-deploy/`, execute os manifestos na ordem:
 
 ```bash
 
-# 4.1 Namespaces (app e database)
+# 3.1 Namespaces (app e database)
 
 kubectl apply -f namespace.yaml
 
 
 
-# 4.2 Banco de Dados PostgreSQL (namespace: database)
+# 3.2 Banco de Dados PostgreSQL (namespace: database)
 
-kubectl apply -f database/secret.yaml
-
-kubectl apply -f database/pvc.yaml
-
-kubectl apply -f database/statefulset.yaml
+kubectl apply -f database/
 
 
+# 3.3 Backend Flask (namespace: app)
 
-# Aguardar o PostgreSQL ficar pronto
-
-kubectl wait --for=condition=ready pod/postgres-0 -n database --timeout=90s
-
+kubectl apply -f backend/
 
 
-# 4.3 Backend Flask (namespace: app)
+# 3.4 Frontend React e Ingress (namespace: app)
 
-kubectl apply -f backend/secret.yaml
+kubectl apply -f frontend/
 
-kubectl apply -f backend/configmap.yaml
-
-kubectl apply -f backend/deployment.yaml
-
-
-
-# 4.4 Frontend React e Ingress (namespace: app)
-
-kubectl apply -f frontend/deployment.yaml
-
-kubectl apply -f ingress/ingress.yaml
+kubectl apply -f ingress/
 
 ```
 
@@ -342,8 +257,6 @@ curl -I http://localhost
 
 kubectl delete pod postgres-0 -n database
 
-kubectl wait --for=condition=ready pod/postgres-0 -n database --timeout=60s
-
 curl -s http://localhost/api/mensagens
 
 
@@ -365,36 +278,6 @@ kubectl get pods -n app
 
 
 ## Limpeza do Ambiente
-
-
-
-Para remover os recursos da aplicação mantendo o cluster:
-
-
-
-```bash
-
-kubectl delete -f ingress/ingress.yaml
-
-kubectl delete -f frontend/deployment.yaml
-
-kubectl delete -f backend/deployment.yaml
-
-kubectl delete -f backend/configmap.yaml
-
-kubectl delete -f backend/secret.yaml
-
-kubectl delete -f database/statefulset.yaml
-
-kubectl delete -f database/pvc.yaml
-
-kubectl delete -f database/secret.yaml
-
-kubectl delete -f namespace.yaml
-
-```
-
-
 
 Para remover completamente o cluster `kind`:
 
