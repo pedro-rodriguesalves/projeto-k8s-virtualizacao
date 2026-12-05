@@ -1,4 +1,4 @@
-# Deploy Fullstack em Kubernetes (Kind) — React + Flask + PostgreSQL
+# Deploy de Aplicação em Kubernetes - Autoridade
 
 
 
@@ -126,7 +126,7 @@ kubectl get nodes
 
 
 
-### 2. Instalar e Fixar o NGINX Ingress Controller no Control-Plane
+### 2. Instalar e Fixar o NGINX Ingress Controller
 
 
 
