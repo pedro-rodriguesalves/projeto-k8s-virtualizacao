@@ -285,6 +285,6 @@ Para remover completamente o cluster `kind`:
 
 ```bash
 
-kind delete cluster --name meu-projeto
+kind delete cluster --name autoridade 
 
 ```
