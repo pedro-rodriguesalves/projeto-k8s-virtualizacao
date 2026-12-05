@@ -232,10 +232,8 @@ curl -i http://localhost/api/mensagens
 # Criar nova mensagem
 
 curl -i -X POST http://localhost/api/mensagens \
-
-  -H "Content-Type: application/json" \
-
-  -d '{"autor": "Pedro", "texto": "Deploy completo no Kubernetes!"}'
+-H "Content-Type: application/json" \
+-d '{"autor": "Pedro", "texto": "Deploy completo no Kubernetes!"}'
 
 
 
