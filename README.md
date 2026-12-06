@@ -286,3 +286,68 @@ Para remover completamente o cluster `kind`:
 kind delete cluster --name autoridade 
 
 ```
+
+## Bônus TLS
+
+
+Baixar o `cert-manager`:
+
+```bash
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml
+
+```
+
+Subir o `cert-manager`:
+
+```bash
+kubectl apply -f ingress/bonus/issuer.yaml
+kubectl apply -f ingress/bonus/ingress.yaml
+
+```
+
+Testar o Acesso:
+
+
+curl -k -i https://localhost/api/mensagens
+
+https://localhost/
+
+## Bônus Helm Chart:
+
+Baixar o Helm e Remover o PostgreSQL Antigo:
+
+```bash
+
+helm version || (curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash)
+
+kubectl delete -f database/statefulset.yaml -f database/pvc.yaml -f database/secret.yaml --ignore-not-found
+
+helm repo add bitnami https://charts.bitnami.com/bitnami && helm repo update
+
+helm install postgres-helm bitnami/postgresql \
+  --namespace database \
+  --set fullnameOverride=postgres-service \
+  --set auth.username=app_user \
+  --set auth.password=app_password_123 \
+  --set auth.database=mensagens_db \
+  --set primary.persistence.enabled=true \
+  --set primary.persistence.size=1Gi
+```
+
+Reiniciar o Deployment:
+
+```bash
+
+kubectl rollout restart deployment/backend -n app && \
+kubectl rollout status deployment/backend -n app --timeout=90s
+
+```
+
+Testar o Helm + TLS:
+
+curl -k -i -X POST https://localhost/api/mensagens \
+  -H "Content-Type: application/json" \
+  -d '{"autor": "Pedro", "texto": "Helm + Cert-Manager funcionando!"}' && \
+curl -k -s https://localhost/api/mensagens
+
+
