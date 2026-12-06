@@ -307,10 +307,11 @@ kubectl apply -f ingress/bonus/ingress.yaml
 
 Testar o Acesso:
 
-
+```bash
 curl -k -i https://localhost/api/mensagens
 
 https://localhost/
+```
 
 ## Bônus Helm Chart:
 
@@ -345,9 +346,10 @@ kubectl rollout status deployment/backend -n app --timeout=90s
 
 Testar o Helm + TLS:
 
+```bash
 curl -k -i -X POST https://localhost/api/mensagens \
   -H "Content-Type: application/json" \
   -d '{"autor": "Pedro", "texto": "Helm + Cert-Manager funcionando!"}' && \
 curl -k -s https://localhost/api/mensagens
-
+```
 
